@@ -33,7 +33,7 @@ async function compressImageForAI(buffer) {
 }
 
 /**
- * Use OpenAI GPT-5 Nano (vision) to extract text/product codes from an image.
+ * Use OpenAI GPT-6 Luna (vision) to extract text/product codes from an image.
  * Sends the image directly as a base64 data URL.
  */
 async function extractTextWithOpenAI(imageBuffer, mimeType = 'image/jpeg') {
@@ -49,7 +49,7 @@ async function extractTextWithOpenAI(imageBuffer, mimeType = 'image/jpeg') {
         const response = await axios.post(
             'https://api.openai.com/v1/chat/completions',
             {
-                model: 'gpt-5-nano',
+                model: 'gpt-6-luna',
                 messages: [
                     {
                         role: 'system',

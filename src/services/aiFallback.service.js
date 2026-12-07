@@ -86,12 +86,12 @@ async function callOpenAI(systemPrompt, userMessage) {
         const response = await axios.post(
             'https://api.openai.com/v1/chat/completions',
             {
-                model: 'gpt-5-nano',
+                model: 'gpt-6-luna',
                 messages: [
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userMessage },
                 ],
-                // gpt-5 models spend part of this budget on internal reasoning,
+                // gpt-6 models spend part of this budget on internal reasoning,
                 // so keep headroom above the ~100 tokens the JSON answer needs.
                 max_completion_tokens: 2000,
                 reasoning_effort: 'minimal',
