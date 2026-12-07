@@ -91,10 +91,9 @@ async function callOpenAI(systemPrompt, userMessage) {
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userMessage },
                 ],
-                // gpt-6 models spend part of this budget on internal reasoning,
-                // so keep headroom above the ~100 tokens the JSON answer needs.
+                // gpt-6-luna dropped 'minimal'; 'low' is the lightest supported effort.
                 max_completion_tokens: 2000,
-                reasoning_effort: 'minimal',
+                reasoning_effort: 'low',
             },
             {
                 headers: {
