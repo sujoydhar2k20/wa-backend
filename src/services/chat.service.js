@@ -279,11 +279,11 @@ async function checkAndTransferInactiveChats() {
 
 async function checkAndNudgeUnreadChats() {
     try {
-        const nudgeMinutes = 3;
+        const nudgeMinutes = 60;
         const threshold = new Date();
         threshold.setMinutes(threshold.getMinutes() - nudgeMinutes);
 
-        // Find chats that are unread, NOT in DND, and haven't been notified for > 3m
+        // Find chats that are unread, NOT in DND, and haven't been notified for > 60m
         // and the last message is from the CUSTOMER.
         const unreadChats = await Chat.find({
             status: 'open',
@@ -317,16 +317,15 @@ async function checkAndNudgeUnreadChats() {
 
             if (!lastMsg) continue;
 
-            let userIdsToNotify = [];
-            if (chat.assignedTo) {
-                userIdsToNotify.push(chat.assignedTo.toString());
-            } else {
-                const admins = await User.find({
-                    isActive: true,
-                    role: { $in: ['admin', 'superadmin'] }
-                }).select('_id').lean();
-                userIdsToNotify = admins.map(u => u._id.toString());
-            }
+            const admins = await User.find({
+                isActive: true,
+                role: { $in: ['admin', 'superadmin'] }
+            }).select('_id').lean();
+
+            const userIdsToNotify = [...new Set([
+                ...admins.map(admin => admin._id.toString()),
+                ...(chat.assignedTo ? [chat.assignedTo.toString()] : [])
+            ])];
 
             if (userIdsToNotify.length > 0) {
                 const profileName = chat.contactId?.name || chat.contactId?.nameOnWhatsApp || require('../utils/waIdentity').displayIdentity({ waId: chat.waId, bsuid: chat.bsuid });

@@ -5,6 +5,9 @@ const broadcastService = require('../services/broadcast.service');
 const { escapeRegex, phoneSearchTerm } = require('../utils/regex');
 async function list(req, res, next) {
     try {
+        res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.set('Pragma', 'no-cache');
+        res.set('Expires', '0');
         const wabas = await Waba.find().sort({ createdAt: -1 });
         res.json(wabas);
     } catch (e) {
@@ -128,6 +131,9 @@ async function createTemplate(req, res, next) {
 
 async function getAllTemplates(req, res, next) {
     try {
+        res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.set('Pragma', 'no-cache');
+        res.set('Expires', '0');
         const { wabaId, status, category, search } = req.query;
         let query = {};
 

@@ -32,5 +32,5 @@ module.exports = function (agenda) {
   agenda.every('*/5 * * * *', 'auto-close-expired-chats'); // every 5 minutes
   agenda.every('1 minute', 'auto-transfer-inactive-new-chats'); // every 1 minute
   agenda.every('5 minutes', 'auto-transfer-inactive-chats'); // check every 5 mins for the 60m threshold
-  agenda.every('1 minute', 'nudge-pending-chats'); // check every minute for the 3m nudge
+  agenda.every('1 minute', 'nudge-pending-chats'); // check every minute for the 60m nudge
 };
