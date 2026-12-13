@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const { Chat, Message, ChatActivity, ProductReplyLog, BotExecution, BotFlow } = require('../models');
 const { getIO } = require('../websocket/socket.server');
 const { logger } = require('../utils/logger');
@@ -580,7 +581,9 @@ async function getMessages(req, res, next) {
         let finalSkip = (parseInt(page, 10) - 1) * finalLimit;
 
         if (messageId) {
-            const targetMsg = await Message.findById(messageId);
+            const targetMsg = mongoose.isValidObjectId(messageId)
+                ? await Message.findOne({ $or: [{ _id: messageId }, { messageId }] })
+                : await Message.findOne({ messageId });
             if (targetMsg) {
                 const newerCount = await Message.countDocuments({
                     chatId: req.params.id,

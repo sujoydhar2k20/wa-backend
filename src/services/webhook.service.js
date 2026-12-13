@@ -305,7 +305,7 @@ async function handleMessage(waba, phoneNumberId, msg, contacts) {
     // Preserve reply threading for inbound customer replies.
     // WhatsApp provides the parent wa message ID in context.id (NOT context.message_id).
     // We also capture the quoted message preview details for display in the UI.
-    const repliedWaMessageId = msg.context?.id;
+    const repliedWaMessageId = msg.context?.id || msg.context?.message_id;
     if (repliedWaMessageId) {
         const parentMessage = await Message.findOne({ messageId: repliedWaMessageId }).select('_id text type caption waId sentBy mediaUrl fileName');
         

@@ -164,6 +164,7 @@ async function buildQuotedMessage(replyToMessageId) {
                 senderName: senderName,
                 caption: parentMsg.caption || null,
                 mediaUrl: parentMsg.mediaUrl || null,
+                fileName: parentMsg.fileName || null,
             };
         }
     }
