@@ -23,35 +23,30 @@ exports.getVapidPublicKey = (req, res) => {
  */
 exports.subscribe = async (req, res) => {
     try {
-        const userId = req.user.id;
+        const user = req.user;
         const { token } = req.body;
 
         if (!token || typeof token !== 'string') {
             return res.status(400).json({ error: 'FCM registration token is required and must be a string' });
         }
 
-        const user = await User.findById(userId);
-        if (!user) {
-            return res.status(404).json({ error: 'User not found' });
-        }
+        // Keep a device token owned by at most one account and add it idempotently in one DB command.
+        await User.bulkWrite([
+            {
+                updateMany: {
+                    filter: { _id: { $ne: user._id }, fcmTokens: token },
+                    update: { $pull: { fcmTokens: token } },
+                },
+            },
+            {
+                updateOne: {
+                    filter: { _id: user._id },
+                    update: { $addToSet: { fcmTokens: token } },
+                },
+            },
+        ]);
 
-        // Initialize fcmTokens array if undefined
-        if (!user.fcmTokens) {
-            user.fcmTokens = [];
-        }
-
-        // A phone has one FCM token. If another account was logged in on this phone before (and its
-        // logout could not unsubscribe, e.g. offline), stop sending that account's pushes to this phone.
-        const released = await User.updateMany({ _id: { $ne: user._id }, fcmTokens: token }, { $pull: { fcmTokens: token } });
-        if (released?.modifiedCount) logger.info(`FCM token moved to user ${user.name} from ${released.modifiedCount} other account(s)`);
-
-        // Save token if it doesn't already exist for this user
-        if (!user.fcmTokens.includes(token)) {
-            user.fcmTokens.push(token);
-            await user.save();
-            logger.info(`Registered FCM token for user ${user.name} (${user.phone})`);
-        }
-
+        logger.info(`Registered FCM token for user ${user.name} (${user.phone})`);
         res.status(201).json({ success: true, message: 'FCM registration token saved successfully' });
     } catch (error) {
         logger.error(`Error registering FCM token: ${error.message}`);
