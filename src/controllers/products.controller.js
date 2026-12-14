@@ -5,6 +5,45 @@ const { Product, ProductImport, Rate } = require('../models');
 const { escapeRegex, phoneSearchTerm } = require('../utils/regex');
 const GST = 0.03;
 
+function csvCell(value) {
+    let text = value === undefined || value === null ? '' : String(value);
+    if (typeof value === 'string' && /^[=+\-@]/.test(text)) text = `'${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+}
+
+function productsToCsv(products) {
+    const columns = [
+        ['_id', 'ID'],
+        ['category', 'Category'],
+        ['code', 'Code'],
+        ['name', 'Name'],
+        ['sku', 'SKU'],
+        ['carat', 'Carat'],
+        ['weight', 'Weight'],
+        ['makingCharge', 'Making Charge'],
+        ['extraCharge', 'Extra Charge'],
+        ['price', 'Price'],
+        ['isInStock', 'In Stock'],
+        ['description', 'Description'],
+        ['metadata', 'Metadata'],
+        ['createdAt', 'Created At'],
+        ['updatedAt', 'Updated At'],
+    ];
+    const rows = [columns.map(([, label]) => csvCell(label)).join(',')];
+
+    for (const product of products) {
+        rows.push(columns.map(([key]) => {
+            let value = product[key];
+            if (key === 'isInStock') value = value ? 'Yes' : 'No';
+            if (key === 'metadata') value = value ? JSON.stringify(value) : '';
+            if ((key === 'createdAt' || key === 'updatedAt') && value) value = new Date(value).toISOString();
+            return csvCell(value);
+        }).join(','));
+    }
+
+    return `\uFEFF${rows.join('\r\n')}`;
+}
+
 function calculatePrice(productData, rate) {
     const w = productData.weight;
     const cat = productData.category;
@@ -153,6 +192,19 @@ async function remove(req, res, next) {
         const product = await Product.findByIdAndDelete(req.params.id);
         if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
         res.json({ success: true });
+    } catch (e) {
+        next(e);
+    }
+}
+
+async function exportCsv(req, res, next) {
+    try {
+        const products = await Product.find({}).sort({ category: 1, code: 1 }).lean();
+        const filename = `products-${new Date().toISOString().slice(0, 10)}.csv`;
+        res.set('Content-Type', 'text/csv; charset=utf-8');
+        res.set('Content-Disposition', `attachment; filename="${filename}"`);
+        res.set('Cache-Control', 'no-store');
+        res.send(productsToCsv(products));
     } catch (e) {
         next(e);
     }
@@ -361,6 +413,7 @@ module.exports = {
     create,
     update,
     remove,
+    exportCsv,
     bulkUpdateKarat,
     listImports,
     getImport,
