@@ -1,4 +1,5 @@
 const express = require('express');
+const Sentry = require('@sentry/node');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -91,6 +92,7 @@ app.use('/api', routes);
 app.use('/internal/calls', require('./routes/internalCalls.routes'));
 
 app.use((req, res) => res.status(404).json({ success: false, message: 'Not found' }));
+Sentry.setupExpressErrorHandler(app);
 app.use(errorHandler);
 
 module.exports = app;

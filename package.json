@@ -12,6 +12,7 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
+    "@sentry/node": "^11.27.0",
     "agenda": "^5.0.0",
     "axios": "^1.7.9",
     "bcryptjs": "^2.4.3",

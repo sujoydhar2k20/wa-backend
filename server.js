@@ -1,4 +1,13 @@
 require('dotenv').config();
+const Sentry = require('@sentry/node');
+
+Sentry.init({
+  dsn: process.env.SENTRY_DSN,
+  environment: process.env.NODE_ENV || 'development',
+  tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1.0,
+  enableLogs: true,
+});
+
 const http = require('http');
 const app = require('./src/app');
 const { connectDB } = require('./src/config/database');
