@@ -1,6 +1,7 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const { logger } = require('../utils/logger');
+const { corsOrigin } = require('../utils/cors');
 const config = require('../config');
 const User = require('../models/User');
 
@@ -10,23 +11,9 @@ let io;
 const onlineUsers = new Map();
 
 function initSocket(server) {
-  // Configure CORS properly for credentials
-  const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000')
-    .split(',')
-    .map(origin => origin.trim());
-
   io = new Server(server, {
     cors: {
-      origin: (origin, callback) => {
-        // Allow requests with no origin (like mobile apps or curl requests)
-        if (!origin) return callback(null, true);
-        
-        if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
-          callback(null, true);
-        } else {
-          callback(new Error('Not allowed by CORS'));
-        }
-      },
+      origin: corsOrigin,
       credentials: true,
       methods: ['GET', 'POST'],
       allowedHeaders: ['Content-Type', 'Authorization'],
